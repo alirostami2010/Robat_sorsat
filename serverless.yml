@@ -1,0 +1,23 @@
+service: telegram-support-bot
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: eu-central-1
+  memorySize: 256
+  timeout: 10
+  environment:
+    BOT_TOKEN: ${env:BOT_TOKEN}
+    SUPPORT_GROUP_ID: ${env:SUPPORT_GROUP_ID}
+    OPERATOR_IDS: ${env:OPERATOR_IDS}
+    WEBHOOK_SECRET: ${env:WEBHOOK_SECRET}
+    MINIAPP_URL: ${env:MINIAPP_URL}
+
+functions:
+  webhook:
+    handler: src/handler.webhook
+    events:
+      - httpApi:
+          path: /telegram/webhook
+          method: POST
