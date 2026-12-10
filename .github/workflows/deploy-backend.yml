@@ -1,0 +1,48 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'serverless.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-central-1
+
+      - name: Deploy
+        run: npx serverless deploy
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          SUPPORT_GROUP_ID: ${{ secrets.SUPPORT_GROUP_ID }}
+          OPERATOR_IDS: ${{ secrets.OPERATOR_IDS }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          MINIAPP_URL: ${{ secrets.MINIAPP_URL }}
+
+      - name: Set Webhook
+        run: node scripts/set-webhook.js
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
