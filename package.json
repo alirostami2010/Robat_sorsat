@@ -1,0 +1,12 @@
+{
+  "name": "telegram-support-bot",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "serverless deploy",
+    "set-webhook": "node scripts/set-webhook.js"
+  },
+  "devDependencies": {
+    "serverless": "^3.39.0"
+  }
+}
